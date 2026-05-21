@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{this :: content})}">
+<head><title>通知</title></head>
+<body>
+<th:block th:fragment="content">
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>通知</h2>
+    <form th:if="${not #lists.isEmpty(notifications)}" th:action="@{/notifications/read-all}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <button type="submit" class="btn btn-outline-secondary btn-sm">全部已读</button>
+    </form>
+</div>
+<div th:if="${#lists.isEmpty(notifications)}"><p class="text-muted">暂无通知</p></div>
+<div th:each="notification : ${notifications}" class="card mb-2"
+     th:classappend="${notification.isRead == 0} ? 'border-primary' : ''">
+    <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+            <span th:text="${senders.get(notification.senderId).nickname}"></span>
+            <span th:text="${typeLabels.get(notification.type)}"></span>了你的文章
+            <a th:href="@{/article/{id}(id=${notification.articleId})}" class="text-decoration-none">查看</a>
+            <br>
+            <small class="text-muted" th:text="${#temporals.format(notification.createdAt, 'yyyy-MM-dd HH:mm')}"></small>
+        </div>
+        <form th:if="${notification.isRead == 0}" th:action="@{/notification/{id}/read(id=${notification.id})}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit" class="btn btn-sm btn-outline-primary">标记已读</button>
+        </form>
+    </div>
+</div>
+</th:block>
+</body>
+</html>

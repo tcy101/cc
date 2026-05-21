@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{this :: content})}">
+<head><title>首页</title></head>
+<body>
+<th:block th:fragment="content">
+<h2 th:if="${#strings.isEmpty(currentCategory)}">最新文章</h2>
+<h2 th:unless="${#strings.isEmpty(currentCategory)}" th:text="'分类：' + ${currentCategory}"></h2>
+
+<div class="mb-4">
+    <a th:href="@{/}" class="btn btn-sm me-1" th:classappend="${#strings.isEmpty(currentCategory)} ? 'btn-primary' : 'btn-outline-primary'">全部</a>
+    <a th:each="cat : ${categories}" th:href="@{/(category=${cat})}" class="btn btn-sm me-1"
+       th:text="${cat}" th:classappend="${currentCategory == cat} ? 'btn-primary' : 'btn-outline-primary'"></a>
+</div>
+
+<div th:if="${#lists.isEmpty(articles)}">
+    <p class="text-muted">暂无文章</p>
+</div>
+<div th:each="article : ${articles}" class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">
+            <span class="badge bg-info me-2" th:text="${article.category}"></span>
+            <a th:href="@{/article/{id}(id=${article.id})}" th:text="${article.title}" class="text-decoration-none"></a>
+        </h5>
+        <p class="card-text text-muted small" th:text="${#strings.abbreviate(article.content, 150)}"></p>
+        <div class="d-flex gap-3">
+            <small class="text-muted" th:text="${#temporals.format(article.createdAt, 'yyyy-MM-dd HH:mm')}"></small>
+            <small class="text-danger" th:if="${likeCounts.containsKey(article.id) and likeCounts.get(article.id) > 0}">
+                ❤ <span th:text="${likeCounts.get(article.id)}"></span>
+            </small>
+            <small class="text-warning" th:if="${favCounts.containsKey(article.id) and favCounts.get(article.id) > 0}">
+                ★ <span th:text="${favCounts.get(article.id)}"></span>
+            </small>
+        </div>
+    </div>
+</div>
+<nav th:if="${totalPages > 1}">
+    <ul class="pagination">
+        <li th:class="'page-item' + (${currentPage == 1} ? ' disabled' : '')">
+            <a class="page-link" th:href="@{/(page=${currentPage - 1}, category=${currentCategory})}">上一页</a>
+        </li>
+        <li class="page-item disabled"><span class="page-link" th:text="${currentPage + '/' + totalPages}"></span></li>
+        <li th:class="'page-item' + (${currentPage == totalPages} ? ' disabled' : '')">
+            <a class="page-link" th:href="@{/(page=${currentPage + 1}, category=${currentCategory})}">下一页</a>
+        </li>
+    </ul>
+</nav>
+</th:block>
+</body>
+</html>

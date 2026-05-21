@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{this :: content})}">
+<head><title>排行榜</title></head>
+<body>
+<th:block th:fragment="content">
+<h2>排行榜</h2>
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">我的积分</h5>
+                <p class="display-6" th:text="${myScore}">0</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">我的排名</h5>
+                <p class="display-6" th:text="${myRank > 0} ? '第' + ${myRank} + '名' : '暂无'">暂无</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr><th>排名</th><th>用户</th><th>积分</th></tr>
+    </thead>
+    <tbody>
+        <tr th:each="row : ${rows}">
+            <td>
+                <span th:if="${row.rank == 1}" class="badge bg-warning">🥇</span>
+                <span th:if="${row.rank == 2}" class="badge bg-secondary">🥈</span>
+                <span th:if="${row.rank == 3}" class="badge bg-danger">🥉</span>
+                <span th:text="${row.rank}" th:if="${row.rank > 3}"></span>
+            </td>
+            <td th:text="${row.nickname}"></td>
+            <td th:text="${row.score}"></td>
+        </tr>
+    </tbody>
+</table>
+<div th:if="${#lists.isEmpty(rows)}"><p class="text-muted">暂无排行数据，快去互动吧</p></div>
+</th:block>
+</body>
+</html>

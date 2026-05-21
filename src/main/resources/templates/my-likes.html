@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{this :: content})}">
+<head><title>我的点赞</title></head>
+<body>
+<th:block th:fragment="content">
+<h2>我的点赞</h2>
+<div th:if="${#lists.isEmpty(articles)}"><p class="text-muted">暂无点赞</p></div>
+<div th:each="article : ${articles}" class="card mb-3">
+    <div class="card-body">
+        <h5 class="card-title">
+            <span class="badge bg-info me-2" th:text="${article.category}"></span>
+            <a th:href="@{/article/{id}(id=${article.id})}" th:text="${article.title}" class="text-decoration-none"></a>
+        </h5>
+        <p class="card-text text-muted small" th:text="${#strings.abbreviate(article.content, 100)}"></p>
+        <small class="text-muted" th:text="${#temporals.format(article.createdAt, 'yyyy-MM-dd HH:mm')}"></small>
+    </div>
+</div>
+</th:block>
+</body>
+</html>
